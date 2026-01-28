@@ -33,10 +33,32 @@ def sitemap():
 def handle_hello():
     # This is how you can use the Family datastructure by calling its methods
     members = jackson_family.get_all_members()
-    response_body = {"hello": "world",
-                     "family": members}
-    return jsonify(response_body), 200
+    return jsonify(members), 200
 
+@app.route('/members/<int:member_id>', methods=['GET'])
+def handle_hello_getmember(member_id):
+    # This is how you can use the Family datastructure by calling its methods
+    members = jackson_family.get_member(member_id)
+    return jsonify(members), 200
+
+@app.route('/members', methods=['POST'])
+def handle_hello_addmember():
+    body = request.get_json()
+
+    if body is None:
+        return jsonify({"msg": "Body tiene que ser JSON"}), 400
+
+    members = jackson_family.add_member(body)
+    return jsonify(members), 200
+
+@app.route('/members/<int:member_id>', methods=['DELETE'])
+def handle_hello_deletemember(member_id):
+    deleted = jackson_family.delete_member(member_id)
+
+    if not deleted:
+        return jsonify({"msg": "Error al conseguir miembro"}), 404
+
+    return jsonify(deleted), 200
 
 
 # This only runs if `$ python src/app.py` is executed
